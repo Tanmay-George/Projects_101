@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integrated LCR Lab - Active Schematic</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --bg-soft: #111827;
+            --card: #020617;
+            --accent: #38bdf8;
+            --accent-soft: rgba(56,189,248,0.14);
+            --accent-strong: #0ea5e9;
+            --accent-warm: #f97316;
+            --border-subtle: #1f2937;
+            --text-main: #e5e7eb;
+            --text-muted: #9ca3af;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            margin: 0;
+            padding: 24px 16px 40px;
+            background:
+                radial-gradient(circle at top, rgba(56,189,248,0.25) 0, transparent 60%),
+                radial-gradient(circle at bottom, rgba(249,115,22,0.25) 0, transparent 55%),
+                var(--bg);
+            color: var(--text-main);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: radial-gradient(circle at top left, rgba(56,189,248,0.15), transparent 60%),
+                        radial-gradient(circle at bottom right, rgba(249,115,22,0.12), transparent 55%),
+                        var(--bg-soft);
+            padding: 24px 24px 28px;
+            border-radius: 18px;
+            border: 1px solid rgba(148,163,184,0.35);
+            box-shadow:
+                0 24px 80px rgba(15,23,42,0.85),
+                0 0 0 1px rgba(15,23,42,0.4);
+            backdrop-filter: blur(18px);
+        }
+
+        h1 {
+            margin: 0 0 6px;
+            text-align: center;
+            font-size: 26px;
+            letter-spacing: 0.03em;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .title-accent-bar {
+            width: 140px;
+            height: 3px;
+            margin: 0 auto 22px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--accent), var(--accent-warm));
+            box-shadow: 0 0 12px rgba(56,189,248,0.7);
+        }
+
+        .main-layout {
+            display: flex;
+            gap: 24px;
+            margin-bottom: 22px;
+            align-items: stretch;
+        }
+
+        @media (max-width: 900px) {
+            .main-layout { flex-direction: column; }
+        }
+
+        .inputs-panel {
+            flex: 1;
+            background: linear-gradient(150deg, rgba(15,23,42,0.95), rgba(15,23,42,0.98));
+            border-radius: 14px;
+            padding: 14px 14px 12px;
+            border: 1px solid var(--border-subtle);
+            box-shadow: 0 14px 35px rgba(15,23,42,0.9);
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .panel-title {
+            font-size: 14px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .panel-tag {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: var(--accent-soft);
+            color: var(--accent-strong);
+            border: 1px solid rgba(56,189,248,0.25);
+        }
+
+        .inputs-section {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px 12px;
+        }
+
+        @media (max-width: 640px) {
+            .inputs-section { grid-template-columns: 1fr; }
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            background: radial-gradient(circle at top left, rgba(56,189,248,0.08), transparent 55%),
+                        #020617;
+            padding: 8px 9px;
+            border-radius: 9px;
+            border: 1px solid rgba(31,41,55,0.95);
+            box-shadow: 0 10px 25px rgba(15,23,42,0.95);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .input-group::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at top left, rgba(56,189,248,0.15) 0, transparent 55%);
+            opacity: 0;
+            transition: opacity 0.25s;
+            pointer-events: none;
+        }
+
+        .input-group:hover::before { opacity: 1; }
+
+        label {
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        input,
+        select {
+            padding: 7px 8px;
+            border-radius: 6px;
+            border: 1px solid rgba(55,65,81,0.95);
+            background: radial-gradient(circle at top, rgba(15,23,42,0.9), rgba(15,23,42,0.98));
+            color: var(--text-main);
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s, transform 0.1s;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: var(--accent);
+            box-shadow:
+                0 0 0 1px rgba(15,23,42,1),
+                0 0 0 1.4px rgba(56,189,248,0.85),
+                0 8px 22px rgba(15,23,42,0.85);
+            background: radial-gradient(circle at top, rgba(15,23,42,1), rgba(15,23,42,0.96));
+            transform: translateY(-0.5px);
+        }
+
+        .diagram-section {
+            flex: 1.25;
+            position: relative;
+            background: radial-gradient(circle at top, rgba(15,23,42,1) 0, #020617 55%);
+            border-radius: 14px;
+            padding: 14px 16px 10px;
+            border: 1px solid rgba(30,64,175,0.7);
+            box-shadow:
+                0 26px 70px rgba(15,23,42,1),
+                0 0 40px rgba(56,189,248,0.3);
+            overflow: hidden;
+        }
+
+        .diagram-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 8px;
+        }
+
+        .diagram-title {
+            font-size: 13px;
+            letter-spacing: 0.04em;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .diagram-mode {
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(56,189,248,0.4);
+            background: rgba(15,23,42,0.85);
+            color: var(--accent-strong);
+        }
+
+        #svgHost {
+            position: relative;
+            z-index: 1;
+            border-radius: 12px;
+            padding: 10px;
+            background: radial-gradient(circle at top, rgba(15,23,42,0.95), rgba(15,23,42,0.9));
+        }
+
+        .result-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 18px 0 18px;
+        }
+
+        .result-chip {
+            flex: 1 1 200px;
+            min-width: 200px;
+            padding: 10px 12px;
+            border-radius: 10px;
+            background: linear-gradient(135deg, rgba(22,163,74,0.12), rgba(22,163,74,0.22));
+            border: 1px solid rgba(22,163,74,0.4);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 500;
+            font-size: 13px;
+            color: #bbf7d0;
+        }
+
+        .result-chip.secondary {
+            background: linear-gradient(135deg, rgba(56,189,248,0.1), rgba(56,189,248,0.22));
+            border-color: rgba(56,189,248,0.45);
+            color: #e0f2fe;
+        }
+
+        .result-label {
+            font-size: 11px;
+            letter-spacing: 0.04em;
+            color: rgba(226,232,240,0.85);
+        }
+
+        .result-value {
+            font-size: 14px;
+            font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        .controls {
+            text-align: center;
+            margin: 18px 0 22px;
+        }
+
+        button {
+            position: relative;
+            padding: 13px 42px;
+            border-radius: 999px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            letter-spacing: 0.08em;
+            color: #0b1120;
+            background: linear-gradient(135deg, #f97316, #fb7185);
+            box-shadow:
+                0 18px 35px rgba(248,113,113,0.45),
+                0 0 0 1px rgba(248,250,252,0.2);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 4px;
+            background: rgba(15,23,42,0.9);
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(30,64,175,0.6);
+            box-shadow:
+                0 18px 40px rgba(15,23,42,1),
+                0 0 0 1px rgba(15,23,42,0.7);
+            font-size: 13px;
+        }
+
+        thead {
+            background: linear-gradient(90deg, rgba(15,23,42,1), rgba(30,64,175,0.9));
+        }
+
+        th {
+            padding: 10px 8px;
+            color: #e5e7eb;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(30,64,175,0.8);
+            text-align: center;
+            letter-spacing: 0.06em;
+            font-size: 11px;
+        }
+
+        th:first-child {
+            text-align: left;
+            padding-left: 14px;
+        }
+
+        td {
+            padding: 8px 8px;
+            border-bottom: 1px solid rgba(31,41,55,0.95);
+            text-align: center;
+            color: #d1d5db;
+        }
+
+        td:first-child {
+            text-align: left;
+            padding-left: 14px;
+            font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+
+        tbody tr:nth-child(even) { background: rgba(15,23,42,0.96); }
+        tbody tr:nth-child(odd) { background: rgba(15,23,42,0.9); }
+
+        .resonance-row {
+            background: linear-gradient(90deg, rgba(21,128,61,0.4), rgba(22,163,74,0.22)) !important;
+            color: #dcfce7;
+            font-weight: 600;
+        }
+
+        .graph-section {
+            margin-top: 18px;
+            padding: 14px 16px 16px;
+            border-radius: 12px;
+            background: rgba(15,23,42,0.9);
+            border: 1px solid rgba(56,189,248,0.4);
+            box-shadow: 0 16px 36px rgba(15,23,42,0.95);
+        }
+
+        .graph-title {
+            margin: 0 0 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #e5e7eb;
+        }
+
+        .graph-title span {
+            font-size: 12px;
+            color: #9ca3af;
+            font-weight: 400;
+        }
+
+        .exp-section {
+            margin-top: 18px;
+            padding: 14px 16px 16px;
+            border-radius: 12px;
+            background: rgba(15,23,42,0.9);
+            border: 1px solid rgba(148,163,184,0.5);
+            box-shadow: 0 14px 32px rgba(15,23,42,0.9);
+        }
+
+        .exp-title {
+            font-size: 15px;
+            font-weight: 600;
+            margin: 0 0 10px;
+            color: #e5e7eb;
+        }
+
+        .math-block {
+            margin-top: 8px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: rgba(15,23,42,0.95);
+            border-left: 3px solid rgba(56,189,248,0.7);
+            font-family: "SF Mono", ui-monospace, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            font-size: 12px;
+            color: #e5e7eb;
+            line-height: 1.5;
+        }
+
+        .exp-results {
+            margin-top: 10px;
+            font-size: 13px;
+            color: #e5e7eb;
+        }
+
+        .exp-results strong {
+            color: #facc15;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Active LCR Virtual Lab Simulation</h1>
+    <div class="subtitle">Interactive resonance exploration with visualized active schematic</div>
+    <div class="title-accent-bar"></div>
+
+    <div class="main-layout">
+        <div class="inputs-panel">
+            <div class="panel-header">
+                <div class="panel-title">Experiment parameters</div>
+                <div class="panel-tag">Live-updated</div>
+            </div>
+            <div class="inputs-section">
+                <div class="input-group">
+                    <label>Circuit mode</label>
+                    <select id="circuitType" onchange="updateAll()">
+                        <option value="series">Series configuration</option>
+                        <option value="parallel">Parallel configuration</option>
+                    </select>
+                </div>
+                <div class="input-group">
+                    <label>V (rms)</label>
+                    <input type="number" id="voltage" value="5" oninput="updateAll()">
+                </div>
+                <div class="input-group">
+                    <label>R (Ω)</label>
+                    <input type="number" id="resistance" value="100" oninput="updateAll()">
+                </div>
+                <div class="input-group">
+                    <label>L (mH)</label>
+                    <input type="number" id="inductance" value="40" oninput="updateAll()">
+                </div>
+                <div class="input-group">
+                    <label>C preset (μF)</label>
+                    <input type="number" id="capacitance" value="0.5" oninput="updateAll()">
+                </div>
+                <div class="input-group">
+                    <label>Area (cm²)</label>
+                    <input type="number" id="area" value="100" oninput="updateAll()">
+                </div>
+                <div class="input-group">
+                    <label>Thickness (mm)</label>
+                    <input type="number" id="thickness" value="1" oninput="updateAll()">
+                </div>
+                <div class="input-group">
+                    <label>Start frequency (Hz)</label>
+                    <input type="number" id="fStart" value="50">
+                </div>
+                <div class="input-group">
+                    <label>Sweep step (Hz)</label>
+                    <input type="number" id="fStep" value="50">
+                </div>
+            </div>
+        </div>
+
+        <div class="diagram-section">
+            <div class="diagram-header">
+                <div class="diagram-title">Active schematic view</div>
+                <div class="diagram-mode" id="diagramModeLabel">Series / parallel</div>
+            </div>
+            <div id="svgHost"></div>
+        </div>
+    </div>
+
+    <div class="result-bar">
+        <div class="result-chip">
+            <div class="result-label">Relative permittivity</div>
+            <div class="result-value" id="resEr">εᵣ: --</div>
+        </div>
+        <div class="result-chip secondary">
+            <div class="result-label">Theoretical resonant frequency</div>
+            <div class="result-value" id="resFreq">Theoretical fᵣ: -- Hz</div>
+        </div>
+    </div>
+
+    <div class="controls">
+        <button onclick="runSweep()">Execute frequency sweep</button>
+    </div>
+
+    <table id="resultsTable">
+        <thead>
+            <tr>
+                <th>S. No.</th>
+                <th>Freq (Hz)</th>
+                <th>Current (A)</th>
+            </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+    </table>
+
+    <div class="graph-section">
+        <p class="graph-title">
+            Resonance curve (current vs frequency)
+            <span>(plotted after each sweep)</span>
+        </p>
+        <div id="graphHost"></div>
+    </div>
+
+    <div class="exp-section">
+        <p class="exp-title">Experimental observation and calculation</p>
+        <div id="expSteps"></div>
+        <div id="expResults" class="exp-results"></div>
+    </div>
+
+</div>
+
+<script>
+    let currentMeterVal = "0.00000";
+
+    function updateAll() {
+        const V = parseFloat(document.getElementById('voltage').value);
+        const R = parseFloat(document.getElementById('resistance').value);
+        const L = parseFloat(document.getElementById('inductance').value) / 1000;
+        const C = parseFloat(document.getElementById('capacitance').value) * 1e-6;
+        const A = parseFloat(document.getElementById('area').value) / 10000;
+        const d = parseFloat(document.getElementById('thickness').value) / 1000;
+
+        const er = (C * d) / (8.854e-12 * A);
+        const fr = 1 / (2 * Math.PI * Math.sqrt(L * C));
+
+        document.getElementById('resEr').innerText = `εᵣ: ${er.toFixed(2)}`;
+        document.getElementById('resFreq').innerText = `Theoretical fᵣ: ${fr.toFixed(2)} Hz`;
+
+        const type = document.getElementById('circuitType').value;
+        document.getElementById('diagramModeLabel').innerText =
+            type === 'series' ? 'Series configuration' : 'Parallel configuration';
+
+        calculateCurrent(100, V, R, L, C);
+        drawCircuit();
+    }
+
+    function calculateCurrent(f, V, R, L, C) {
+        const type = document.getElementById('circuitType').value;
+        const w = 2 * Math.PI * f;
+        const xl = w * L;
+        const xc = 1 / (w * C);
+        let i;
+        if (type === 'series') {
+            i = V / Math.sqrt(R**2 + (xl - xc)**2);
+        } else {
+            i = V * Math.sqrt((1/R)**2 + (1/xl - 1/xc)**2);
+        }
+        currentMeterVal = i.toFixed(5);
+    }
+
+    function drawCircuit() {
+        const type = document.getElementById('circuitType').value;
+        const LVal = document.getElementById('inductance').value;
+        const CVal = document.getElementById('capacitance').value;
+        const RVal = document.getElementById('resistance').value;
+        const VVal = document.getElementById('voltage').value;
+        const host = document.getElementById('svgHost');
+
+        let pathAndComponents = "";
+
+        const ammeter = `
+            <g transform="translate(215, 22)">
+                <rect x="0" y="0" width="90" height="60" rx="8" fill="#020617" stroke="#38bdf8" stroke-width="1.7"/>
+                <rect x="7" y="8" width="76" height="28" rx="5" fill="#020617" stroke="#22c55e" stroke-width="1"/>
+                <text x="13" y="28" font-family="monospace" font-size="15" fill="#bbf7d0">${currentMeterVal}</text>
+                <circle cx="18" cy="47" r="3" fill="#22c55e"/>
+                <text x="20" y="50" fill="#e5e7eb" font-size="9" font-weight="bold">Ammeter (A)</text>
+            </g>
+        `;
+
+        if (type === 'series') {
+            pathAndComponents = `
+                <path d="M 95 145 L 155 145 L 155 52 L 215 52 M 305 52 L 435 52 L 435 220 L 65 220 L 65 175" fill="none" stroke="#e5e7eb" stroke-width="3" stroke-linecap="round"/>
+
+                <rect x="410" y="58" width="40" height="18" rx="3" fill="#0f172a" stroke="#f97316" stroke-width="2"/>
+                <text x="462" y="70" font-size="10" font-weight="bold" fill="#fed7aa" text-anchor="start" stroke="#020617" stroke-width="4" paint-order="stroke">R = ${RVal} Ω</text>
+
+                <path d="M 435 110
+                         C 420 114 418 120 435 124
+                         C 420 128 418 134 435 138
+                         C 420 142 418 148 435 152" fill="none" stroke="#38bdf8" stroke-width="3"/>
+                <text x="462" y="130" font-size="10" font-weight="bold" fill="#bae6fd" text-anchor="start" stroke="#020617" stroke-width="4" paint-order="stroke">L = ${LVal} mH</text>
+
+                <line x1="420" y1="186" x2="445" y2="186" stroke="#e5e7eb" stroke-width="3.5"/>
+                <line x1="420" y1="196" x2="445" y2="196" stroke="#e5e7eb" stroke-width="3.5"/>
+                <text x="462" y="190" font-size="10" font-weight="bold" fill="#e0f2fe" text-anchor="start" stroke="#020617" stroke-width="4" paint-order="stroke">C = ${CVal} μF</text>
+            `;
+        } else {
+            pathAndComponents = `
+                <path d="M 95 145 L 165 145 L 165 52 L 215 52 M 305 52 L 450 52 L 450 220 L 65 220 L 65 175
+                         M 315 52 L 315 220 M 380 52 L 380 220" fill="none" stroke="#e5e7eb" stroke-width="3" stroke-linecap="round"/>
+
+                <rect x="302" y="110" width="26" height="44" rx="3" fill="#0f172a" stroke="#f97316" stroke-width="2"/>
+                <text x="336" y="112" font-size="10" font-weight="bold" fill="#fed7aa" text-anchor="start" stroke="#020617" stroke-width="4" paint-order="stroke" transform="rotate(90 336 112)">R = ${RVal} Ω</text>
+
+                <path d="M 380 120
+                         C 364 124 362 130 380 134
+                         C 364 138 362 144 380 148
+                         C 364 152 362 158 380 162" fill="none" stroke="#38bdf8" stroke-width="3"/>
+                <text x="401" y="120" font-size="10" font-weight="bold" fill="#bae6fd" text-anchor="start" stroke="#020617" stroke-width="4" paint-order="stroke" transform="rotate(90 401 120)">L = ${LVal} mH</text>
+
+                <line x1="434" y1="128" x2="462" y2="128" stroke="#e5e7eb" stroke-width="3.5"/>
+                <line x1="434" y1="138" x2="462" y2="138" stroke="#e5e7eb" stroke-width="3.5"/>
+                <text x="470" y="120" font-size="10" font-weight="bold" fill="#e0f2fe" text-anchor="start" stroke="#020617" stroke-width="4" paint-order="stroke">C = ${CVal} μF</text>
+            `;
+        }
+
+        host.innerHTML = `
+            <svg width="540" height="250" viewBox="0 0 540 250">
+                <defs>
+                    <radialGradient id="variacGrad" cx="30%" cy="28%" r="70%">
+                        <stop offset="0%" stop-color="#38bdf8"/>
+                        <stop offset="45%" stop-color="#0f172a"/>
+                        <stop offset="100%" stop-color="#020617"/>
+                    </radialGradient>
+                </defs>
+
+                <circle cx="65" cy="145" r="44" fill="url(#variacGrad)" stroke="#38bdf8" stroke-width="2.4"/>
+                <circle cx="65" cy="145" r="31" fill="#020617" stroke="#1f2937" stroke-width="2"/>
+
+                <line x1="65" y1="145" x2="100" y2="120" stroke="#f97316" stroke-width="4" stroke-linecap="round"/>
+                <circle cx="65" cy="145" r="3.8" fill="#e5e7eb"/>
+
+                <text x="20" y="80" font-size="10" font-weight="bold" fill="#e5e7eb">AC Voltage Source</text>
+                <text x="20" y="94" font-size="9" fill="#e5e7eb">v=${VVal}V(rms)</text>
+
+                ${pathAndComponents}
+                ${ammeter}
+            </svg>`;
+    }
+
+    function runSweep() {
+        const V = parseFloat(document.getElementById('voltage').value);
+        const R = parseFloat(document.getElementById('resistance').value);
+        const L = parseFloat(document.getElementById('inductance').value) / 1000;
+        const C = parseFloat(document.getElementById('capacitance').value) * 1e-6;
+        const fr = 1 / (2 * Math.PI * Math.sqrt(L * C));
+        const step = parseInt(document.getElementById('fStep').value);
+        let start = parseFloat(document.getElementById('fStart').value);
+        const type = document.getElementById('circuitType').value;
+
+        if (isNaN(start) || start <= 0) {
+            start = 50;
+        }
+
+        const end = fr + 10 * step;
+
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = "";
+        let logs = [];
+
+        for (let f = start; f <= end; f += step) {
+            const w = 2 * Math.PI * f;
+            const xl = w * L;
+            const xc = 1 / (w * C);
+            let i;
+            if (type === 'series') {
+                const z = Math.sqrt(R**2 + (xl - xc)**2);
+                i = V / z;
+            } else {
+                const adm = Math.sqrt((1/R)**2 + (1/xl - 1/xc)**2);
+                i = V * adm;
+            }
+            logs.push({ f, i });
+        }
+
+        let resIdx = 0;
+        if (type === 'series') {
+            let maxI = 0;
+            logs.forEach((l, idx) => { if (l.i > maxI) { maxI = l.i; resIdx = idx; } });
+        } else {
+            let minI = Infinity;
+            logs.forEach((l, idx) => { if (l.i < minI) { minI = l.i; resIdx = idx; } });
+        }
+
+        drawResonanceGraph(logs, resIdx, type);
+
+        // Experimental calculations using resonant frequency
+        const fExp = logs[resIdx]?.f;
+        if (!isNaN(fExp)) {
+            const epsilon0 = 8.854e-12;
+            const A = parseFloat(document.getElementById('area').value) / 10000;
+            const d = parseFloat(document.getElementById('thickness').value) / 1000;
+
+            const Cexp = 1 / (4 * Math.PI * Math.PI * fExp * fExp * L); // in farads
+            const CexpMicro = Cexp * 1e6;
+            const Kexp = (Cexp * d) / (epsilon0 * A);
+
+            const expSteps = document.getElementById('expSteps');
+            const expResults = document.getElementById('expResults');
+
+            expSteps.innerHTML =
+                `<div class="math-block">
+f_r(exp) = ${fExp.toFixed(2)} Hz,   L = ${(L * 1000).toFixed(2)} mH
+C = 1 / (4π² f_r² L)
+C = 1 / (4π² × (${fExp.toFixed(2)})² × ${L.toExponential(3)} H)
+⟹ C ≈ ${Cexp.toExponential(3)} F ≈ ${CexpMicro.toFixed(3)} μF
+</div>
+<div class="math-block">
+C = ${CexpMicro.toFixed(3)} μF = ${Cexp.toExponential(3)} F
+d = ${d.toExponential(3)} m,   A = ${A.toExponential(3)} m²,   ε₀ = 8.854×10⁻¹² F/m
+K = (C · d) / (ε₀ · A)
+⟹ K ≈ ${Kexp.toFixed(3)}
+</div>`;
+
+            expResults.innerHTML =
+                `<div>The experimentally calculated capacitance C is = <strong>${CexpMicro.toFixed(3)} μF</strong>.</div>
+<div>The calculated dielectric constant K is = <strong>${Kexp.toFixed(3)}</strong>.</div>`;
+        }
+
+        logs.forEach((l, idx) => {
+            const tr = document.createElement('tr');
+            if (idx === resIdx) {
+                tr.className = 'resonance-row';
+                currentMeterVal = l.i.toFixed(5);
+                drawCircuit();
+            }
+            tr.innerHTML = `<td>${idx + 1}</td>
+                            <td>${l.f}</td>
+                            <td>${l.i.toFixed(5)}</td>`;
+            tbody.appendChild(tr);
+        });
+    }
+
+    function drawResonanceGraph(logs, resIdx, type) {
+        const host = document.getElementById('graphHost');
+        if (!host) return;
+        host.innerHTML = "";
+        if (!logs || logs.length === 0) return;
+
+        const width = 540;
+        const height = 260;
+        const padL = 55;
+        const padR = 20;
+        const padT = 20;
+        const padB = 40;
+
+        const freqs = logs.map(l => l.f);
+        const currents = logs.map(l => l.i);
+
+        const minF = Math.min(...freqs);
+        const maxF = Math.max(...freqs);
+        const minI = Math.min(...currents);
+        const maxI = Math.max(...currents);
+
+        const fx = f => padL + ((f - minF) / (maxF - minF || 1)) * (width - padL - padR);
+        const fy = i => padT + ((maxI - i) / (maxI - minI || 1)) * (height - padT - padB);
+
+        const points = logs.map(l => `${fx(l.f)},${fy(l.i)}`).join(" ");
+        const resPoint = logs[resIdx];
+        const resX = fx(resPoint.f);
+        const resY = fy(resPoint.i);
+        const resLabel = type === "series" ? "Resonant peak" : "Resonant dip";
+
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("width", width.toString());
+        svg.setAttribute("height", height.toString());
+        svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+
+        svg.innerHTML = `
+            <defs>
+                <linearGradient id="curveGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#38bdf8"/>
+                    <stop offset="100%" stop-color="#f97316"/>
+                </linearGradient>
+            </defs>
+
+            <rect x="0" y="0" width="${width}" height="${height}" rx="10" fill="rgba(15,23,42,0.85)" stroke="rgba(30,64,175,0.7)" />
+
+            <!-- axes -->
+            <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${height - padB}" stroke="#4b5563" stroke-width="1.2" />
+            <line x1="${padL}" y1="${height - padB}" x2="${width - padR}" y2="${height - padB}" stroke="#4b5563" stroke-width="1.2" />
+
+            <!-- axis labels -->
+            <text x="${(padL + width - padR) / 2}" y="${height - 8}" fill="#e5e7eb" font-size="11" text-anchor="middle">
+                Frequency (Hz)
+            </text>
+            <text x="18" y="${(padT + height - padB) / 2}" fill="#e5e7eb" font-size="11" text-anchor="middle" transform="rotate(-90 18 ${(padT + height - padB) / 2})">
+                Current (A)
+            </text>
+
+            <!-- curve -->
+            <polyline points="${points}" fill="none" stroke="url(#curveGrad)" stroke-width="2.2" />
+
+            <!-- resonance marker -->
+            <circle cx="${resX}" cy="${resY}" r="4" fill="#facc15" stroke="#0f172a" stroke-width="1.4" />
+            <text x="${resX + 8}" y="${resY - 8}" fill="#e5e7eb" font-size="10">
+                fᵣ ≈ ${resPoint.f.toFixed(1)} Hz (${resLabel})
+            </text>
+        `;
+
+        host.appendChild(svg);
+    }
+
+    window.onload = updateAll;
+</script>
+
+</body>
+</html>
