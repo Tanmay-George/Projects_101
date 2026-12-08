@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Indian Subcontinent AQI Dashboard | Dual Forecasting & Global Inaction Analytics</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+:root{
+  --bg:#f5f8ff;--paper:#ffffff;--paper2:#f8fbff;--ink:#132033;--soft:#526173;--muted:#718096;
+  --line:#dce8f7;--blue:#1769ff;--blue2:#0b55d9;--cyan:#08a6c9;--green:#12a150;--amber:#f59e0b;
+  --orange:#f97316;--red:#dc2626;--maroon:#8a1538;--violet:#6d5dfc;
+  --shadow:0 18px 45px rgba(16,35,70,.10);--shadow2:0 10px 24px rgba(16,35,70,.07);--radius:26px;
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);background:
+  radial-gradient(circle at 12% 0%,#dcecff 0,#edf5ff 28%,transparent 48%),
+  radial-gradient(circle at 88% 12%,#fff4d6 0,transparent 26%),
+  linear-gradient(180deg,#f8fbff 0,#f4f7fb 100%)}
+.container{max-width:1480px;margin:auto;padding:20px}.hotspotBar{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.90);backdrop-filter:blur(18px);border:1px solid rgba(194,214,242,.85);border-radius:0 0 28px 28px;box-shadow:0 12px 34px rgba(35,70,120,.12);padding:14px 16px;margin:-20px -2px 22px}.hotspotHeader{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px}.hotspotHeader h2{margin:0;font-size:1.02rem;letter-spacing:.1px}.hotspotButtons{display:flex;gap:10px;flex-wrap:wrap}.hotspotBtn{border:1px solid #c8dcff;background:linear-gradient(180deg,#fff,#edf5ff);color:#123a72;border-radius:999px;padding:11px 15px;font-weight:900;cursor:pointer;transition:.2s;box-shadow:0 8px 18px rgba(19,104,255,.09)}.hotspotBtn:hover{transform:translateY(-2px);border-color:var(--blue);box-shadow:0 14px 24px rgba(19,104,255,.16)}.hotspotBtn.active{background:linear-gradient(135deg,var(--blue),#073b9a);color:#fff;box-shadow:0 12px 26px rgba(19,104,255,.30)}
+.hero{display:grid;grid-template-columns:1.55fr .95fr;gap:18px;align-items:stretch}.titleCard,.controlCard,.card{background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}.titleCard{padding:28px;position:relative;overflow:hidden;min-height:280px}.titleCard:before{content:"";position:absolute;right:-110px;top:-120px;width:340px;height:340px;border-radius:50%;background:conic-gradient(from 220deg,#1769ff,#08a6c9,#12a150,#f59e0b,#dc2626,#1769ff);opacity:.14}.titleCard:after{content:"";position:absolute;right:34px;bottom:28px;width:160px;height:160px;border-radius:42px;background:linear-gradient(135deg,rgba(23,105,255,.12),rgba(18,161,80,.10));transform:rotate(8deg)}.titleCard>*{position:relative;z-index:1}.eyebrow{display:inline-flex;align-items:center;gap:8px;color:var(--blue);background:#edf5ff;border:1px solid #cfe0ff;border-radius:999px;padding:7px 11px;font-weight:950;text-transform:uppercase;font-size:.72rem;letter-spacing:.12em}.titleCard h1{font-size:clamp(2rem,3.15vw,3.6rem);line-height:1;margin:14px 0 12px;max-width:950px}.subtitle{color:#42526a;font-size:1.05rem;max-width:980px;line-height:1.65}.station{margin-top:18px;display:inline-flex;gap:8px;align-items:center;border:1px solid #bdd7ff;background:#eef6ff;color:#0b438e;padding:10px 13px;border-radius:999px;font-weight:800;max-width:100%;line-height:1.35}.controlCard{padding:20px;display:grid;gap:15px}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}label{font-weight:900;color:#243550;font-size:.9rem}select,input[type=text]{width:100%;border:1px solid var(--line);border-radius:16px;padding:12px 13px;background:#fff;color:var(--ink);outline:none;font-weight:720;box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}select:focus,input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(23,105,255,.12)}.controlGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.seg{display:flex;padding:4px;border:1px solid var(--line);border-radius:16px;background:#f3f7fc}.seg button{flex:1;border:0;background:transparent;border-radius:12px;padding:11px 10px;font-weight:950;cursor:pointer;color:#617084;transition:.2s}.seg button.active{background:#fff;color:var(--blue);box-shadow:0 7px 17px rgba(15,35,70,.10)}input[type=range]{accent-color:var(--blue);width:100%}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.kpi{padding:18px;background:linear-gradient(180deg,#fff,#f9fcff);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow2);position:relative;overflow:hidden}.kpi:after{content:"";position:absolute;right:-24px;top:-24px;width:80px;height:80px;border-radius:50%;background:#edf5ff}.kpi small{color:#607086;font-weight:950;text-transform:uppercase;font-size:.70rem;letter-spacing:.08em}.kpi strong{display:block;font-size:2.1rem;margin:7px 0;letter-spacing:-.04em}.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:7px 10px;font-weight:900;font-size:.80rem}.pill.safe{background:#e9f9ef;color:#116a34}.pill.moderate{background:#fff7df;color:#8a5a00}.pill.unhealthy{background:#fff1e8;color:#ad4b00}.pill.hazard{background:#ffe8ef;color:#8a1538}.explainStrip{display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:14px;margin:0 0 18px}.plainBox{background:#fff;border:1px solid var(--line);border-radius:22px;padding:17px;box-shadow:var(--shadow2)}.plainBox.main{background:linear-gradient(135deg,#ffffff 0,#eef6ff 100%);border-color:#cbdfff}.plainBox h3,.plainBox h4{margin:0 0 8px}.plainBox p{margin:0;color:#506177;line-height:1.55}.iconBubble{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:#edf5ff;margin-bottom:10px;font-size:1.25rem}.charts{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}.card{padding:19px}.card h3{margin:0 0 6px;font-size:1.13rem;letter-spacing:-.01em}.hint{margin:0 0 14px;color:#66758a;font-size:.9rem;line-height:1.45}.chartWrap{height:390px;position:relative}.pollutants{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-top:18px}.pollCard{background:linear-gradient(180deg,#fff,#f8fbff);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:var(--shadow2);transition:.2s}.pollCard:hover{transform:translateY(-3px);box-shadow:0 16px 30px rgba(16,35,70,.11)}.pollCard .name{font-weight:950}.pollCard .value{font-size:1.55rem;font-weight:950;margin:8px 0;letter-spacing:-.03em}.pollCard .tag{font-size:.78rem;border-radius:999px;padding:6px 8px;font-weight:950;display:inline-block}.tag.safe{background:#eafaf0;color:#116a34}.tag.high{background:#fff0e5;color:#a64900}.tag.severe{background:#ffe8ef;color:#8a1538}.impactGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.impact{background:#f9fbff;border:1px solid var(--line);border-radius:19px;padding:17px}.impact strong{display:block;font-size:1.35rem;margin:8px 0 3px;letter-spacing:-.02em}.twoCol{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}.narrative{line-height:1.65;color:#34445a}.narrative b{color:#111827}.narrative ul{margin:10px 0 0;padding-left:20px}.narrative li{margin:8px 0}.callout{background:#f0f7ff;border:1px solid #cfe0ff;border-radius:18px;padding:13px;margin:10px 0;color:#123a72}table{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:18px;overflow:hidden;border:1px solid var(--line)}th,td{padding:13px 11px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f1f6ff;color:#163766;font-size:.80rem;text-transform:uppercase;letter-spacing:.06em}tr:last-child td{border-bottom:0}tr:hover td{background:#fafcff}.footer{margin:22px 0 6px;color:#66758a;font-size:.86rem;line-height:1.55}.spin{width:12px;height:12px;border-radius:50%;border:2px solid #bdd7ff;border-top-color:var(--blue);animation:spin 1s linear infinite;display:inline-block}@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:1150px){.hero,.charts,.twoCol,.explainStrip{grid-template-columns:1fr}.pollutants{grid-template-columns:repeat(3,1fr)}.kpis{grid-template-columns:repeat(2,1fr)}}@media(max-width:700px){.container{padding:14px}.hotspotBar{margin:-14px -4px 16px}.controlGrid,.kpis,.impactGrid,.pollutants{grid-template-columns:1fr}.chartWrap{height:320px}.hotspotBtn{width:100%;justify-content:center}.titleCard h1{font-size:1.85rem}.station{border-radius:18px}.card,.titleCard,.controlCard{border-radius:22px}}
+
+/* --- EVS reference inspired report layout override --- */
+body{background:#e9eef3;color:#1d2b3a}.dashboardShell{max-width:1020px;background:#fff;margin:10px auto 28px;padding:24px;border-radius:10px;box-shadow:0 12px 34px rgba(31,45,61,.14);border:1px solid #d5dde6}.dashboardHeader{text-align:center;margin:8px 0 18px}.dashboardHeader h1{margin:0;color:#223144;font-size:clamp(1.7rem,3vw,2.35rem);font-weight:950;letter-spacing:-.03em}.dashboardHeader p{margin:5px 0 0;color:#667085;font-weight:650}.hotspotBar{position:relative;top:auto;margin:0 0 14px;border-radius:7px;padding:15px;background:linear-gradient(135deg,#cf392f,#8c1f19);border:0;box-shadow:none;color:#fff}.hotspotHeader{justify-content:center;margin-bottom:12px}.hotspotHeader h2{font-size:.98rem;color:#fff}.hotspotButtons{justify-content:center}.hotspotBtn{background:#fff;border:1px solid rgba(255,255,255,.45);color:#9f241d;border-radius:6px;padding:9px 17px;box-shadow:0 4px 10px rgba(0,0,0,.14)}.hotspotBtn:hover{transform:translateY(-1px);box-shadow:0 7px 16px rgba(0,0,0,.18)}.hotspotBtn.active{background:#24384d;color:#fff;border-color:#24384d;box-shadow:0 8px 18px rgba(0,0,0,.22)}.sourceStrip{display:flex;justify-content:center;align-items:center;gap:18px;flex-wrap:wrap;background:#24384d;color:#fff;border-radius:6px;padding:12px;margin-bottom:12px;font-size:.9rem}.sourceChoice{font-weight:750;color:#e8f3ff}.apiStrip{background:#24384d;color:#fff;border-radius:6px;padding:13px;margin-bottom:10px}.apiStrip label{color:#fff;display:block;margin-bottom:8px}.apiStrip label span{font-weight:600;color:#d5e1ee}.apiRow{display:grid;grid-template-columns:1fr 145px;gap:10px}.apiRow input{border-radius:4px;border:0;padding:11px}.apiRow button{background:#19a957;color:#fff;border:0;border-radius:5px;font-weight:950;cursor:pointer;box-shadow:inset 0 -2px rgba(0,0,0,.15)}.apiRow button:hover{filter:brightness(1.05)}.liveBanner{display:flex;justify-content:center;width:fit-content;margin:10px auto 16px;background:#f2fff6;border-color:#bfe8ca;color:#177239;border-radius:999px;padding:8px 14px;font-size:.85rem}.controlPanel{display:grid;grid-template-columns:1.1fr .8fr 1.1fr;gap:18px;background:#eef3f7;border:1px solid #dfe7ef;border-radius:7px;padding:16px;margin-bottom:16px}.controlPanel label{display:block;margin-bottom:8px;color:#243144}.controlPanel select{background:#dff4e7;border:2px solid #21b56b;border-radius:4px;font-weight:850}.controlPanel .seg{background:transparent;border:0;display:block;padding:0}.controlPanel .seg button{display:block;width:100%;text-align:left;background:transparent;box-shadow:none;padding:5px 0;color:#26384c}.controlPanel .seg button:before{content:'○ ';color:#7c8794}.controlPanel .seg button.active{color:#0b67d1}.controlPanel .seg button.active:before{content:'● ';color:#0b67d1}.kpis{grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 16px}.kpi{border-radius:7px;box-shadow:none;border:1px solid #dfe6ee;border-top:4px solid #1e9a61;padding:14px;background:#fff}.kpi:nth-child(1){border-top-color:#d9362b}.kpi:nth-child(2){border-top-color:#e65f45}.kpi:nth-child(3){border-top-color:#f2b705}.kpi:nth-child(4){border-top-color:#22b573}.kpi:after{display:none}.kpi strong{font-size:1.75rem}.explainStrip{grid-template-columns:1.3fr repeat(3,1fr);gap:10px;margin-bottom:16px}.plainBox{box-shadow:none;border-radius:7px;border:1px solid #e0e7ef;padding:14px}.plainBox.main{background:#eef9f1;border-left:4px solid #22b573}.iconBubble{width:34px;height:34px;border-radius:999px;background:#eef3f7;margin-bottom:7px}.charts{grid-template-columns:1fr;gap:16px}.card{border-radius:7px;box-shadow:none;border:1px solid #dfe6ee;padding:16px;background:#fff}.card h3{font-size:1.1rem;color:#243144}.chartWrap{height:390px}.pollutants{grid-template-columns:repeat(6,1fr);gap:9px}.pollCard{border-radius:4px;box-shadow:none;border:0;border-top:4px solid #22b573;background:#fafafa;text-align:center}.pollCard:nth-child(1),.pollCard:nth-child(2){border-top-color:#d9362b}.pollCard:nth-child(3){border-top-color:#f2b705}.pollCard .value{font-size:1.45rem}.twoCol{grid-template-columns:1fr;gap:16px}.impactGrid{grid-template-columns:repeat(4,1fr);gap:10px}.impact{background:#24384d;color:#fff;border:0;border-radius:7px;padding:16px}.impact .hint{color:#dbe7f2}.impact strong{font-size:1.65rem;color:#fff}.narrative{font-size:.96rem}.callout{background:#effaf1;border-left:5px solid #22b573;border-radius:4px;color:#153c23}.callout.moderate{background:#fff7e0;border-left-color:#f2b705;color:#7a5800}.callout.danger{background:#fde8ec;border-left-color:#dc2626;color:#7f1d1d}.infoQuad{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:16px}.infoMini{background:#fff;border:1px solid #e0e7ef;border-top:4px solid #22b573;border-radius:6px;padding:14px;box-shadow:0 4px 12px rgba(31,45,61,.04)}.infoMini:nth-child(1){border-top-color:#f59e0b}.infoMini:nth-child(3){border-top-color:#9b59b6}.infoMini:nth-child(4){border-top-color:#f2c200}.infoMini h4{margin:0 0 8px;color:#243144}.infoMini p{margin:0;color:#5f6b7a;line-height:1.5;font-size:.88rem}.methodCard{margin-top:16px;background:#eef6fa;border-left:4px solid #24384d}.methodCard ol{margin:10px 0 0;padding-left:20px;color:#394b5f;line-height:1.55}.forecastAlert{margin-top:14px;background:#fff;border:1px solid #b8d9c3;color:#16723a;padding:10px;border-radius:4px;font-weight:800}.forecastAlert.moderate{background:#fff7e0;border-color:#f3d27a;color:#9a6a00}.forecastAlert.danger{background:#fde8ec;border-color:#f3a8b0;color:#b91c1c}.footer{border-top:1px solid #e0e7ef;padding-top:14px;text-align:center}.pill{border-radius:4px;padding:5px 8px}.spin{border-top-color:#19a957}
+.modelHelp{display:block;margin-top:7px;color:#536273;font-weight:750}.controlPanel .forecastChooser button{border:1px solid transparent;border-radius:5px;padding:7px 8px;margin:2px 0}.controlPanel .forecastChooser button.active{background:#e8f1ff;border-color:#9ec4ff;color:#074fae;font-weight:950}
+.plainBox.main.safeState{background:#eefaf2;border-left-color:#22b573;color:#123f24}.plainBox.main.unhealthyState{background:#fff0e8;border-left-color:#f97316;color:#5c2500}.plainBox.main.hazardState{background:#b91c1c;border-left-color:#7f1d1d;color:#fff}.plainBox.main.hazardState p,.plainBox.main.hazardState h3{color:#fff}.plainBox.main.unhealthyState p,.plainBox.main.unhealthyState h3{color:#5c2500}.apiErrorBox{background:#fff1f2;border:1px solid #fecdd3;border-left:6px solid #dc2626;color:#7f1d1d;border-radius:7px;padding:16px;margin:14px 0;font-weight:850}.disabledData{opacity:.55;filter:grayscale(.25)}
+@media(max-width:900px){.dashboardShell{margin:0;padding:14px;border-radius:0}.controlPanel,.explainStrip,.impactGrid,.infoQuad{grid-template-columns:1fr}.pollutants{grid-template-columns:repeat(2,1fr)}.apiRow{grid-template-columns:1fr}.sourceStrip{justify-content:flex-start}.kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.kpis,.pollutants{grid-template-columns:1fr}.chartWrap{height:320px}.hotspotBtn{width:auto}.dashboardHeader h1{font-size:1.55rem}}
+
+</style>
+</head>
+<body>
+<div class="container dashboardShell">
+  <header class="dashboardHeader">
+    <h1>Indian Subcontinent AQI Dashboard</h1>
+    <p>Comprehensive Air Quality Analytics · Top 5 Hotspots · Global WHO Benchmarking · Cost of Inaction</p>
+  </header>
+
+  <section class="hotspotBar" aria-label="Pinned quick-select hotspot bar">
+    <div class="hotspotHeader"><h2>🔥 Top 5 Critical Hotspots — Quick Select</h2></div>
+    <div class="hotspotButtons">
+      <button class="hotspotBtn" data-region="Delhi">Delhi</button>
+      <button class="hotspotBtn" data-region="Bihar">Patna</button>
+      <button class="hotspotBtn" data-region="Uttar Pradesh">Lucknow</button>
+      <button class="hotspotBtn" data-region="Chandigarh">Chandigarh</button>
+      <button class="hotspotBtn" data-region="West Bengal">Kolkata</button>
+    </div>
+  </section>
+
+  <section class="sourceStrip">
+    <strong>Data Source Mode:</strong>
+    <span class="sourceChoice">✅ Live WAQI API where available</span>
+    <span class="sourceChoice">🔁 Station fallback if geo route fails</span>
+  </section>
+
+  <section class="apiStrip">
+    <label for="apiKey">WAQI API Key</label>
+    <div class="apiRow"><input id="apiKey" type="text" value="" placeholder="Paste your WAQI API token here" /><button id="refreshBtn" type="button">Fetch Live Data</button></div>
+  </section>
+
+  <div id="stationLine" class="station liveBanner"><span class="spin"></span> Live data status: loading station…</div>
+
+  <section class="controlPanel">
+    <div class="selectBox"><label for="regionSelect">Select State / UT Capital</label><select id="regionSelect">
+        <optgroup label="Indian States">
+          <option value="Andhra Pradesh">Andhra Pradesh — Vijayawada</option>
+          <option value="Arunachal Pradesh">Arunachal Pradesh — Itanagar</option>
+          <option value="Assam">Assam — Guwahati</option>
+          <option value="Bihar">Bihar — Patna</option>
+          <option value="Chhattisgarh">Chhattisgarh — Raipur</option>
+          <option value="Goa">Goa — Panaji</option>
+          <option value="Gujarat">Gujarat — Ahmedabad</option>
+          <option value="Haryana">Haryana — Gurugram</option>
+          <option value="Himachal Pradesh">Himachal Pradesh — Shimla</option>
+          <option value="Jharkhand">Jharkhand — Ranchi</option>
+          <option value="Karnataka">Karnataka — Bengaluru</option>
+          <option value="Kerala">Kerala — Thiruvananthapuram</option>
+          <option value="Madhya Pradesh">Madhya Pradesh — Bhopal</option>
+          <option value="Maharashtra">Maharashtra — Mumbai</option>
+          <option value="Manipur">Manipur — Imphal</option>
+          <option value="Meghalaya">Meghalaya — Shillong</option>
+          <option value="Mizoram">Mizoram — Aizawl</option>
+          <option value="Nagaland">Nagaland — Kohima</option>
+          <option value="Odisha">Odisha — Bhubaneswar</option>
+          <option value="Punjab">Punjab — Chandigarh</option>
+          <option value="Rajasthan">Rajasthan — Jaipur</option>
+          <option value="Sikkim">Sikkim — Gangtok</option>
+          <option value="Tamil Nadu">Tamil Nadu — Chennai</option>
+          <option value="Telangana">Telangana — Hyderabad</option>
+          <option value="Tripura">Tripura — Agartala</option>
+          <option value="Uttar Pradesh">Uttar Pradesh — Lucknow</option>
+          <option value="Uttarakhand">Uttarakhand — Dehradun</option>
+          <option value="West Bengal">West Bengal — Kolkata</option>
+        </optgroup>
+        <optgroup label="Union Territories">
+          <option value="Andaman and Nicobar Islands">Andaman and Nicobar Islands — Port Blair</option>
+          <option value="Chandigarh">Chandigarh — Chandigarh</option>
+          <option value="Dadra and Nagar Haveli and Daman and Diu">Dadra and Nagar Haveli and Daman and Diu — Daman</option>
+          <option value="Delhi" selected>Delhi — Delhi</option>
+          <option value="Jammu and Kashmir">Jammu and Kashmir — Srinagar</option>
+          <option value="Ladakh">Ladakh — Leh</option>
+          <option value="Lakshadweep">Lakshadweep — Kavaratti</option>
+          <option value="Puducherry">Puducherry — Puducherry</option>
+        </optgroup>
+      </select></div>
+    <div class="modelBox"><label>Forecast Model Used</label><div class="seg forecastChooser" role="tablist"><button id="linearBtn" class="active" type="button">Linear Regression</button><button id="lstmBtn" type="button">Simulated LSTM</button></div><small class="modelHelp">Choose one model; the forecast chart recalculates instantly.</small></div>
+    <div class="sliderBox"><label for="weeksSlider">Prediction Timeframe: <span id="weeksLabel">3</span> week(s)</label><input id="weeksSlider" type="range" min="1" max="5" value="3" /></div>
+  </section>
+
+  <section class="kpis">
+    <div class="kpi"><small>Live AQI</small><strong id="aqiKpi">--</strong><span id="aqiBadge" class="pill moderate">Loading</span></div>
+    <div class="kpi"><small>PM2.5</small><strong id="pm25Kpi">--</strong><span class="pill safe">µg/m³ estimate</span></div>
+    <div class="kpi"><small>WHO Deviation</small><strong id="whoKpi">--</strong><span class="pill moderate">vs annual guideline</span></div>
+    <div class="kpi"><small>Forecast Peak</small><strong id="peakKpi">--</strong><span class="pill unhealthy">next horizon</span></div>
+  </section>
+
+  <section class="explainStrip">
+    <div id="summaryCard" class="plainBox main">
+      <div class="iconBubble">🧭</div>
+      <h3 id="plainSummary">Loading AQI summary…</h3>
+      <p>Lower AQI is better. Above 100 means sensitive people should be careful; above 200 means everyone should reduce exposure.</p>
+    </div>
+    <div class="plainBox"><div class="iconBubble">📈</div><h4>Forecast</h4><p>The line chart estimates whether air is likely to improve or worsen over the next few weeks.</p></div>
+    <div class="plainBox"><div class="iconBubble">🫁</div><h4>Pollutants</h4><p>Cards show what is in the air. PM2.5 is the tiny dust that can reach deep into the lungs.</p></div>
+    <div class="plainBox"><div class="iconBubble">💸</div><h4>Inaction cost</h4><p>Estimated health pressure and economic loss if high pollution continues.</p></div>
+  </section>
+
+  <section class="charts">
+    <div class="card"><h3>Will the air improve or get worse?</h3><p class="hint">Past readings plus the forecast. The green dashed line is the WHO safe-air reference — staying near it is ideal.</p><div class="chartWrap"><canvas id="forecastChart"></canvas></div></div>
+    <div class="card"><h3>How Indian hotspots compare globally</h3><p class="hint">A quick comparison of major Indian pollution hotspots with Tokyo, London, New York and the WHO safe reference.</p><div class="chartWrap"><canvas id="comparisonChart"></canvas></div></div>
+  </section>
+
+  <section class="pollutants" id="pollutantGrid"></section>
+
+  <section class="twoCol">
+    <div class="card"><h3>If this air stays polluted for 5 years</h3><p class="hint">Estimated long-term effects on people, hospitals, children and the economy.</p><div class="impactGrid" id="impactGrid"></div></div>
+    <div class="card"><h3>What this means for this region</h3><p class="hint">A short explanation of why the air behaves this way and what people and governments can do next.</p><div id="narrativeBox" class="narrative"></div></div>
+  </section>
+
+  <section class="card" style="margin-top:18px"><h3>Simple benchmark table</h3><p class="hint">Your selected region compared with cleaner global cities and the WHO safe-air reference.</p><div style="overflow:auto"><table id="benchmarkTable"></table></div></section>
+
+
+  <section class="infoQuad" id="regionInfoGrid"></section>
+
+  <section class="card methodCard">
+    <h3>Model Insights & Forecasting Methodology</h3>
+    <p class="hint"><b>Active forecast model:</b> <span id="activeModeText">Linear Regression</span>. Forecasts are analytical scenarios, not regulatory predictions.</p>
+    <ol>
+      <li><b>Linear Regression:</b> fits a straight trend line through recent AQI readings and projects it forward. Useful for short-term directional forecasting.</li>
+      <li><b>Simulated LSTM:</b> applies a non-linear sequence-style forecast with seasonal dampening, temporal variation and pollution build-up/cleansing cycles.</li>
+      <li><b>WHO line:</b> the green dashed line shows a health-protective reference. The nearer the forecast is to this line, the safer the air is likely to be.</li>
+    </ol>
+    <div id="forecastAlert" class="forecastAlert">Loading forecast alert…</div>
+  </section>
+  <p class="footer">Data notice: WAQI live feeds depend on station availability and browser/network policy; the dashboard uses transparent, conservative fallbacks to maintain continuity. Forecasts are analytical scenarios, not regulatory predictions.</p>
+</div>
+<script>
+const WHO_AQI_EQUIV = 15;
+const WHO_LIMITS = {pm25:5, pm10:15, no2:10, o3:100, so2:40, co:4000};
+const regionData = {
+  "Andhra Pradesh": {
+    "city": "Vijayawada",
+    "historical": [
+      62,
+      68,
+      71,
+      76,
+      80,
+      85,
+      91,
+      96,
+      88,
+      82,
+      79,
+      73,
+      69,
+      66,
+      64
+    ],
+    "properties": "A long Bay of Bengal coastline, deltas of the Krishna and Godavari, humid sea breeze, episodic crop-residue burning, port emissions and dust from expanding roads shape dispersion.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Arunachal Pradesh": {
+    "city": "Itanagar",
+    "historical": [
+      24,
+      28,
+      31,
+      34,
+      36,
+      39,
+      42,
+      38,
+      35,
+      32,
+      30,
+      27,
+      25,
+      24,
+      26
+    ],
+    "properties": "Himalayan foothills, deep valleys, heavy rainfall, high forest cover and comparatively low industrial density support dilution, while biomass cooking and landslide dust remain localized issues.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Assam": {
+    "city": "Guwahati",
+    "historical": [
+      58,
+      63,
+      69,
+      74,
+      82,
+      88,
+      92,
+      86,
+      79,
+      73,
+      68,
+      64,
+      61,
+      59,
+      57
+    ],
+    "properties": "The Brahmaputra valley traps winter haze between hills; tea estates, brick kilns, riverine humidity, traffic growth and transboundary smoke create seasonal particulate spikes.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Bihar": {
+    "city": "Patna",
+    "historical": [
+      126,
+      138,
+      151,
+      163,
+      178,
+      190,
+      205,
+      198,
+      184,
+      169,
+      158,
+      147,
+      139,
+      132,
+      128
+    ],
+    "properties": "The middle Gangetic plain has alluvial dust, dense settlements, brick kilns, winter temperature inversions and crop-residue plumes; Patna's basin-like street canyons intensify exposure.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Urban NCAP plans emphasize brick-kiln conversion, traffic decongestion, mechanised sweeping, diesel-generator controls and municipal solid-waste enforcement.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Chhattisgarh": {
+    "city": "Raipur",
+    "historical": [
+      72,
+      78,
+      83,
+      89,
+      96,
+      103,
+      112,
+      109,
+      101,
+      94,
+      88,
+      82,
+      77,
+      74,
+      70
+    ],
+    "properties": "A mineral-rich plateau with coal power, steel, sponge iron, mining corridors and dry-season dust; monsoon cleansing is strong but winter dispersion is weaker.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Goa": {
+    "city": "Panaji",
+    "historical": [
+      38,
+      42,
+      46,
+      49,
+      52,
+      55,
+      57,
+      54,
+      50,
+      47,
+      44,
+      41,
+      39,
+      38,
+      40
+    ],
+    "properties": "Coastal terrain, sea breezes and monsoon rainfall keep annual concentrations moderate, while mining belts, port handling, tourism traffic and construction pockets drive short spikes.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Gujarat": {
+    "city": "Ahmedabad",
+    "historical": [
+      76,
+      82,
+      89,
+      95,
+      102,
+      111,
+      119,
+      115,
+      106,
+      98,
+      91,
+      85,
+      80,
+      77,
+      74
+    ],
+    "properties": "Arid-to-coastal meteorology, petrochemical clusters, ports, salt-pan dust, thermal power and Ahmedabad's urban heat island create mixed PM and ozone chemistry.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Haryana": {
+    "city": "Gurugram",
+    "historical": [
+      118,
+      129,
+      140,
+      152,
+      166,
+      181,
+      196,
+      188,
+      174,
+      160,
+      148,
+      137,
+      128,
+      122,
+      116
+    ],
+    "properties": "NCR adjacency, dry dust, expressway freight, stubble-burning influence and shallow winter boundary layers make the state highly coupled to Delhi airshed dynamics.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. GRAP-style NCR emergency response, anti-smog gun deployment, construction dust rules, PUC enforcement, biomass-burning surveillance and industrial fuel restrictions are central instruments.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Himachal Pradesh": {
+    "city": "Shimla",
+    "historical": [
+      32,
+      35,
+      38,
+      41,
+      45,
+      48,
+      51,
+      47,
+      43,
+      40,
+      37,
+      34,
+      33,
+      31,
+      32
+    ],
+    "properties": "Mountain valleys with tourism traffic, wood burning, road cutting and thermal inversions in towns; high elevations and forest cover generally moderate regional pollution.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Jharkhand": {
+    "city": "Ranchi",
+    "historical": [
+      66,
+      72,
+      79,
+      85,
+      92,
+      100,
+      108,
+      104,
+      96,
+      90,
+      84,
+      77,
+      72,
+      68,
+      65
+    ],
+    "properties": "Coalfields, iron-ore transport, thermal power, quarry dust and dry plateau winds create industrial PM hotspots around mining and metallurgical belts.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Karnataka": {
+    "city": "Bengaluru",
+    "historical": [
+      44,
+      48,
+      52,
+      56,
+      61,
+      66,
+      72,
+      69,
+      63,
+      58,
+      54,
+      50,
+      47,
+      45,
+      43
+    ],
+    "properties": "Deccan plateau ventilation is favourable, yet Bengaluru's traffic, construction dust, diesel gensets and peri-urban burning combine with lake-breeze circulations.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Kerala": {
+    "city": "Thiruvananthapuram",
+    "historical": [
+      34,
+      37,
+      40,
+      43,
+      46,
+      49,
+      52,
+      50,
+      47,
+      44,
+      41,
+      38,
+      36,
+      35,
+      34
+    ],
+    "properties": "Narrow coastal strip, Western Ghats barrier, intense rainfall and sea breezes keep ambient PM lower; urban congestion, waste burning and port emissions still matter.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Madhya Pradesh": {
+    "city": "Bhopal",
+    "historical": [
+      82,
+      89,
+      96,
+      104,
+      113,
+      124,
+      136,
+      131,
+      121,
+      111,
+      103,
+      95,
+      89,
+      84,
+      80
+    ],
+    "properties": "Central plateau, dry roads, stone crushing, power plants, seasonal biomass smoke and winter stagnation around Bhopal and Indore contribute to moderate-high PM.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Maharashtra": {
+    "city": "Mumbai",
+    "historical": [
+      64,
+      70,
+      77,
+      84,
+      92,
+      101,
+      110,
+      105,
+      96,
+      88,
+      81,
+      74,
+      69,
+      66,
+      63
+    ],
+    "properties": "Coastal Mumbai ventilation contrasts with inland industrial basins; ports, refineries, traffic, construction dust and winter humidity drive secondary aerosol formation.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Manipur": {
+    "city": "Imphal",
+    "historical": [
+      30,
+      34,
+      37,
+      41,
+      45,
+      49,
+      53,
+      50,
+      46,
+      42,
+      38,
+      35,
+      32,
+      31,
+      30
+    ],
+    "properties": "Valley-bowl topography around Imphal traps smoke from biomass, traffic and seasonal fires despite generally low industrial emissions and strong monsoon cleansing.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Meghalaya": {
+    "city": "Shillong",
+    "historical": [
+      26,
+      30,
+      33,
+      36,
+      39,
+      42,
+      45,
+      41,
+      38,
+      35,
+      32,
+      29,
+      27,
+      26,
+      25
+    ],
+    "properties": "High rainfall, forested hills and low heavy industry limit annual PM; limestone mining, quarrying, road dust and winter biomass smoke are localized drivers.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Mizoram": {
+    "city": "Aizawl",
+    "historical": [
+      22,
+      25,
+      28,
+      31,
+      34,
+      37,
+      40,
+      36,
+      33,
+      30,
+      27,
+      25,
+      23,
+      22,
+      21
+    ],
+    "properties": "Hilly terrain, forest cover and sparse industry keep values low, but jhum burning, biomass cooking and valley inversions can cause episodic PM peaks.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Nagaland": {
+    "city": "Kohima",
+    "historical": [
+      25,
+      28,
+      31,
+      35,
+      38,
+      41,
+      44,
+      40,
+      37,
+      34,
+      31,
+      29,
+      27,
+      25,
+      24
+    ],
+    "properties": "Mountainous terrain with limited heavy industry; road dust, biomass burning, market congestion and topographic trapping in towns dominate exposure.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Odisha": {
+    "city": "Bhubaneswar",
+    "historical": [
+      61,
+      67,
+      74,
+      82,
+      90,
+      99,
+      108,
+      103,
+      95,
+      87,
+      80,
+      73,
+      68,
+      64,
+      60
+    ],
+    "properties": "Coastal airsheds mix with mineral belts, coal power, steel, ports and cyclone-season salt aerosols; Bhubaneswar sees traffic and construction influence.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Punjab": {
+    "city": "Chandigarh",
+    "historical": [
+      104,
+      116,
+      128,
+      141,
+      154,
+      168,
+      181,
+      173,
+      160,
+      146,
+      134,
+      124,
+      116,
+      109,
+      102
+    ],
+    "properties": "Alluvial plains, agricultural burning episodes, road dust, diesel pumps and winter inversions produce high PM; Chandigarh benefits from planned green buffers but shares the airshed.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. GRAP-style NCR emergency response, anti-smog gun deployment, construction dust rules, PUC enforcement, biomass-burning surveillance and industrial fuel restrictions are central instruments.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Rajasthan": {
+    "city": "Jaipur",
+    "historical": [
+      91,
+      99,
+      108,
+      118,
+      130,
+      143,
+      156,
+      150,
+      138,
+      126,
+      116,
+      106,
+      99,
+      94,
+      89
+    ],
+    "properties": "Arid climate, Thar dust intrusions, quarrying, traffic, brick kilns and high solar radiation create PM and ozone challenges, especially in Jaipur-Jodhpur corridor.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. GRAP-style NCR emergency response, anti-smog gun deployment, construction dust rules, PUC enforcement, biomass-burning surveillance and industrial fuel restrictions are central instruments.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Sikkim": {
+    "city": "Gangtok",
+    "historical": [
+      18,
+      21,
+      24,
+      27,
+      29,
+      32,
+      35,
+      31,
+      28,
+      25,
+      23,
+      21,
+      19,
+      18,
+      18
+    ],
+    "properties": "High-altitude Himalayan ecology, heavy rainfall and low industry maintain clean air; tourism traffic, landslide dust and biomass heating are seasonal concerns.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Tamil Nadu": {
+    "city": "Chennai",
+    "historical": [
+      50,
+      55,
+      61,
+      67,
+      74,
+      81,
+      88,
+      84,
+      77,
+      70,
+      64,
+      59,
+      55,
+      52,
+      49
+    ],
+    "properties": "Coastal ventilation, industrial corridors, thermal plants, ports, two-wheeler traffic and dry-season dust interact; Chennai's sea breeze often moderates PM.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Telangana": {
+    "city": "Hyderabad",
+    "historical": [
+      58,
+      64,
+      71,
+      78,
+      86,
+      94,
+      103,
+      99,
+      91,
+      83,
+      76,
+      70,
+      65,
+      61,
+      57
+    ],
+    "properties": "Semi-arid plateau, Hyderabad traffic, construction, pharma clusters, open burning and dust resuspension drive mixed pollutants, with summer ozone risks.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Tripura": {
+    "city": "Agartala",
+    "historical": [
+      44,
+      49,
+      54,
+      60,
+      66,
+      73,
+      80,
+      76,
+      70,
+      64,
+      58,
+      53,
+      49,
+      46,
+      43
+    ],
+    "properties": "Humid valley terrain, biomass smoke, brick kilns, traffic in Agartala and transboundary haze contribute to moderate particulate levels.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Uttar Pradesh": {
+    "city": "Lucknow",
+    "historical": [
+      118,
+      131,
+      145,
+      160,
+      176,
+      192,
+      210,
+      202,
+      186,
+      171,
+      158,
+      146,
+      136,
+      126,
+      120
+    ],
+    "properties": "Dense Indo-Gangetic settlements, crop burning, brick kilns, coal power, road dust and winter inversions make Lucknow and Kanpur-type airsheds high risk.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. GRAP-style NCR emergency response, anti-smog gun deployment, construction dust rules, PUC enforcement, biomass-burning surveillance and industrial fuel restrictions are central instruments.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Uttarakhand": {
+    "city": "Dehradun",
+    "historical": [
+      48,
+      54,
+      60,
+      67,
+      74,
+      82,
+      90,
+      86,
+      79,
+      72,
+      66,
+      60,
+      55,
+      51,
+      47
+    ],
+    "properties": "Doon valley topography traps winter PM from traffic, biomass, stone crushers and tourism; higher Himalayan areas remain cleaner but sensitive.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "West Bengal": {
+    "city": "Kolkata",
+    "historical": [
+      110,
+      122,
+      135,
+      149,
+      164,
+      178,
+      193,
+      185,
+      171,
+      157,
+      145,
+      133,
+      124,
+      116,
+      109
+    ],
+    "properties": "Kolkata's humid deltaic basin, port traffic, coal combustion, brick kilns, road dust and stagnant winter winds create high particulate exposure.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Urban NCAP plans emphasize brick-kiln conversion, traffic decongestion, mechanised sweeping, diesel-generator controls and municipal solid-waste enforcement.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Andaman and Nicobar Islands": {
+    "city": "Port Blair",
+    "historical": [
+      18,
+      21,
+      24,
+      27,
+      31,
+      34,
+      37,
+      35,
+      32,
+      29,
+      26,
+      23,
+      21,
+      19,
+      18
+    ],
+    "properties": "Marine ventilation, forests and low traffic keep air clean; diesel generation, shipping, tourism waste burning and salt aerosols are the main factors.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Chandigarh": {
+    "city": "Chandigarh",
+    "historical": [
+      100,
+      112,
+      124,
+      138,
+      152,
+      165,
+      178,
+      171,
+      158,
+      144,
+      132,
+      121,
+      113,
+      106,
+      99
+    ],
+    "properties": "Planned urban form, green cover and Shivalik foothill influence help dispersion, but winter inversions, traffic, NCR-Punjab-Haryana airshed transport and stubble smoke affect peaks.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Dadra and Nagar Haveli and Daman and Diu": {
+    "city": "Daman",
+    "historical": [
+      58,
+      64,
+      71,
+      78,
+      86,
+      94,
+      102,
+      98,
+      90,
+      82,
+      75,
+      69,
+      64,
+      60,
+      56
+    ],
+    "properties": "Coastal-industrial mix with textiles, chemicals, ports and truck movement; sea breeze helps, but local industrial stacks and dust need control.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Delhi": {
+    "city": "Delhi",
+    "historical": [
+      145,
+      162,
+      178,
+      196,
+      218,
+      240,
+      265,
+      252,
+      232,
+      212,
+      194,
+      178,
+      165,
+      153,
+      146
+    ],
+    "properties": "Landlocked NCR megacity, dense traffic, construction dust, industrial clusters, waste burning, regional stubble smoke and severe winter inversion layers create extreme exposure.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. GRAP-style NCR emergency response, anti-smog gun deployment, construction dust rules, PUC enforcement, biomass-burning surveillance and industrial fuel restrictions are central instruments.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Jammu and Kashmir": {
+    "city": "Srinagar",
+    "historical": [
+      44,
+      50,
+      57,
+      64,
+      72,
+      80,
+      88,
+      84,
+      76,
+      69,
+      62,
+      56,
+      51,
+      47,
+      43
+    ],
+    "properties": "Valley topography around Srinagar traps winter smoke from heating, traffic and brick kilns; snow and rainfall can cleanse but inversions are strong.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Ladakh": {
+    "city": "Leh",
+    "historical": [
+      12,
+      15,
+      18,
+      22,
+      25,
+      28,
+      31,
+      27,
+      23,
+      20,
+      17,
+      15,
+      13,
+      12,
+      11
+    ],
+    "properties": "High-altitude cold desert with low baseline PM; road dust, military-logistics traffic, diesel heating and fragile valley inversions can create local episodes.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Lakshadweep": {
+    "city": "Kavaratti",
+    "historical": [
+      14,
+      17,
+      20,
+      23,
+      26,
+      29,
+      31,
+      28,
+      25,
+      22,
+      19,
+      17,
+      15,
+      14,
+      13
+    ],
+    "properties": "Oceanic ventilation and very low industry keep air close to background; diesel generation, boats and waste burning are the main manageable sources.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  },
+  "Puducherry": {
+    "city": "Puducherry",
+    "historical": [
+      36,
+      40,
+      45,
+      50,
+      56,
+      62,
+      68,
+      64,
+      58,
+      52,
+      47,
+      43,
+      39,
+      37,
+      35
+    ],
+    "properties": "Coastal breeze, tourism traffic, small industry, construction, diesel backup and waste burning create moderate urban PM with strong seasonal dilution.",
+    "systems": "State Pollution Control Board/CPCB network oversight, CAAQMS expansion, manual National Air Monitoring Programme sites, NCAP city action plans where notified, emission inventory updates, source apportionment studies and public AQI advisories. Local systems prioritize cleaner public transport, fugitive-dust control, waste-burning penalties, industrial stack monitoring and health advisories during episodic peaks.",
+    "actions": "Use N95 masks on high-AQI days, avoid outdoor exertion near traffic corridors, shift walking to post-rain or low-traffic hours, report open waste burning, carpool or use public transport, maintain vehicle PUC, wet-mop homes, run HEPA filtration for vulnerable residents, plant native dust-buffer species and support clean cooking and rooftop solar adoption.",
+    "future": "Roadmap includes hyperlocal IoT sensor grids calibrated with CAAQMS, AI nowcasting, electrified bus and freight corridors, green-hydrogen pilots for industry, low-cost micro-scrubbers for small stacks, satellite fire detection, dust-suppression robotics, urban ventilation mapping and public health early-warning APIs."
+  }
+};
+const geoRoutes = {"Delhi":"geo:28.6139;77.2090","Bihar":"geo:25.5941;85.1376","Uttar Pradesh":"geo:26.8467;80.9462","Chandigarh":"geo:30.7333;76.7794","Punjab":"geo:30.7333;76.7794","West Bengal":"geo:22.5726;88.3639"};
+// WAQI occasionally returns "can not connect" for broad geo/city routes even when individual CAAQMS stations are live.
+// These precise station UID fallbacks keep hotspot feeds current while still trying the required geo route first.
+const stationUidFallbacks = {
+  "Delhi": "@10112",          // PGDAV College / South-East Delhi live station
+  "Bihar": "@12744",          // Muradpur, Patna
+  "Uttar Pradesh": "@3845",   // Central School, Lucknow
+  "Chandigarh": "@13741",     // Sector 22, Chandigarh
+  "Punjab": "@13741",         // Chandigarh tri-city proxy
+  "West Bengal": "@12746"     // Ballygunge, Kolkata
+};
+const globalBenchmarks = {Tokyo:{aqi:32,pm25:8}, London:{aqi:28,pm25:7}, "New York":{aqi:35,pm25:9}, WHO:{aqi:15,pm25:5}};
+const hotspotRegions = ["Delhi","Bihar","Uttar Pradesh","Chandigarh","West Bengal"];
+let forecastChart, comparisonChart, currentModel = "linear", lastLive = null;
+const $ = id => document.getElementById(id);
+function clamp(n,min,max){return Math.max(min,Math.min(max,n));}
+function aqiCategory(aqi){ if(aqi>200) return {text:"Hazardous", cls:"hazard", emoji:"🔴"}; if(aqi>100) return {text:"Unhealthy", cls:"unhealthy", emoji:"🟡"}; return {text:"Safe/Moderate", cls:"safe", emoji:"🟢"}; }
+function aqiToPm25(aqi){ aqi=Number(aqi)||0; if(aqi<=50) return aqi*12/50; if(aqi<=100) return 12.1+(aqi-51)*(35.4-12.1)/49; if(aqi<=150) return 35.5+(aqi-101)*(55.4-35.5)/49; if(aqi<=200) return 55.5+(aqi-151)*(150.4-55.5)/49; if(aqi<=300) return 150.5+(aqi-201)*(250.4-150.5)/99; return 250.5+(aqi-301)*(500.4-250.5)/199; }
+function approxPollutantsFromAQI(aqi){ const pm25=aqiToPm25(aqi); return {pm25, pm10:pm25*1.75, no2:clamp(aqi*.32,8,96), o3:clamp(45+aqi*.22,35,180), so2:clamp(7+aqi*.08,5,65), co:clamp(450+aqi*18,300,6500)}; }
+function normalizePollutants(aqi, iaqi={}){ const f=approxPollutantsFromAQI(aqi); const val=k=> iaqi && iaqi[k] && Number.isFinite(+iaqi[k].v) ? +iaqi[k].v : undefined; return {pm25:val('pm25')??f.pm25, pm10:val('pm10')??f.pm10, no2:val('no2')??f.no2, o3:val('o3')??f.o3, so2:val('so2')??f.so2, co:val('co')??f.co}; }
+async function fetchViaJsonp(url){ return new Promise((resolve,reject)=>{ const cb="waqi_cb_"+Math.random().toString(36).slice(2); const s=document.createElement('script'); const sep=url.includes('?')?'&':'?'; window[cb]=d=>{delete window[cb]; s.remove(); resolve(d)}; s.onerror=()=>{delete window[cb]; s.remove(); reject(new Error('JSONP failed'))}; s.src=url+sep+'callback='+cb; document.body.appendChild(s); setTimeout(()=>{ if(window[cb]){delete window[cb]; s.remove(); reject(new Error('WAQI timeout'));}},9000); }); }
+function isApiKeyError(message){ return /invalid|token|key|permission|unauthorized|forbidden/i.test(String(message||'')); }
+async function fetchLiveData(region){
+  const apiKey=$('apiKey').value.trim();
+  if(!apiKey){
+    return {apiError:true,errorMessage:'Missing WAQI API Key. Please enter a valid WAQI API key to fetch live data.'};
+  }
+  const info=regionData[region];
+  const candidates=[];
+  if(geoRoutes[region]) candidates.push({route:geoRoutes[region], mode:'WAQI live · geo-routed'});
+  if(stationUidFallbacks[region]) candidates.push({route:stationUidFallbacks[region], mode:'WAQI live · station UID fallback'});
+  candidates.push({route:encodeURIComponent(info.city), mode:'WAQI live · city route'});
+  let lastError='unavailable';
+  for(const c of candidates){
+    const url=`https://api.waqi.info/feed/${c.route}/?token=${apiKey}`;
+    try{
+      let json;
+      try{
+        const res=await fetch(url,{cache:'no-store'});
+        json=await res.json();
+      }catch(e){
+        json=await fetchViaJsonp(url);
+      }
+      if(json.status!=="ok"){
+        const msg=typeof json.data==='string' ? json.data : JSON.stringify(json.data||'WAQI unavailable');
+        if(isApiKeyError(msg)) return {apiError:true,errorMessage:'Incorrect WAQI API key. Please enter the correct API key to fetch live AQI data from WAQI.'};
+        throw new Error(msg);
+      }
+      const rawAqi=json.data.aqi;
+      if(!Number.isFinite(Number(rawAqi))) throw new Error('WAQI returned no numeric AQI for '+info.city);
+      const aqi=Number(rawAqi);
+      const pollutants=normalizePollutants(aqi,json.data.iaqi||{});
+      return {aqi,pollutants,station:json.data.city?.name||info.city, time:json.data.time?.s||new Date().toLocaleString('en-IN'), source:c.mode};
+    }catch(err){
+      lastError=err.message || String(err);
+      if(isApiKeyError(lastError)) return {apiError:true,errorMessage:'Incorrect WAQI API key. Please enter the correct API key to fetch live AQI data from WAQI.'};
+    }
+  }
+  const blockedHint = /Failed to fetch|Load failed|NetworkError|timeout|JSONP/i.test(lastError) ? 'Network blocked in this preview or WAQI timed out. Check your API key, network and browser policy, then retry.' : lastError;
+  return {apiError:true, errorMessage:`Could not fetch live AQI from WAQI for ${info.city}. ${blockedHint}`};
+}
+function linearForecast(hist, days){ const n=hist.length, xs=[...hist.keys()], sx=xs.reduce((a,b)=>a+b,0), sy=hist.reduce((a,b)=>a+b,0), sxx=xs.reduce((a,b)=>a+b*b,0), sxy=xs.reduce((a,x)=>a+x*hist[x],0); const m=(n*sxy-sx*sy)/(n*sxx-sx*sx || 1), b=(sy-m*sx)/n; return Array.from({length:days},(_,i)=>Math.round(clamp(m*(n+i)+b,5,500))); }
+function simulatedLstmForecast(hist, days, liveAqi){ const out=[], last=liveAqi||hist.at(-1), avg=hist.reduce((a,b)=>a+b,0)/hist.length; for(let i=1;i<=days;i++){ const seasonal=Math.sin(i/2.8)*8 + Math.cos(i/6.5)*5; const damp=(last-avg)*Math.exp(-i/18); const temporal=((i%7)-3)*1.4; out.push(Math.round(clamp(avg+damp+seasonal+temporal,5,500))); } return out; }
+function chartFallback(canvas, labels, datasets){ const ctx=canvas.getContext('2d'), w=canvas.width=canvas.clientWidth*devicePixelRatio, h=canvas.height=canvas.clientHeight*devicePixelRatio; ctx.scale(devicePixelRatio,devicePixelRatio); ctx.clearRect(0,0,w,h); ctx.font='12px Inter,Arial'; ctx.strokeStyle='#dce4ef'; for(let i=0;i<5;i++){let y=20+i*(canvas.clientHeight-45)/4; ctx.beginPath();ctx.moveTo(38,y);ctx.lineTo(canvas.clientWidth-10,y);ctx.stroke()} const vals=datasets.flatMap(d=>d.data.filter(v=>v!=null)); const max=Math.max(50,...vals)*1.1; datasets.forEach(d=>{ctx.strokeStyle=d.borderColor||d.backgroundColor;ctx.lineWidth=2;ctx.beginPath();d.data.forEach((v,i)=>{if(v==null)return;let x=38+i*(canvas.clientWidth-55)/(labels.length-1), y=canvas.clientHeight-25-(v/max)*(canvas.clientHeight-55); i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();}); }
+function dateLabel(offsetDays){ const d=new Date(); d.setDate(d.getDate()+offsetDays); return d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'2-digit'}); }
+function renderForecast(region, live){ const weeks=+$('weeksSlider').value, days=weeks*7, hist=[...regionData[region].historical.slice(0,-1), Math.round(live.aqi)]; const fc=currentModel==='linear'?linearForecast(hist,days):simulatedLstmForecast(hist,days,live.aqi); const labels=[...hist.map((_,i)=>dateLabel(i-(hist.length-1))), ...fc.map((_,i)=>dateLabel(i+1))]; const histData=[...hist, ...Array(days).fill(null)], fcData=[...Array(hist.length-1).fill(null), hist.at(-1), ...fc], who=Array(labels.length).fill(WHO_AQI_EQUIV); $('peakKpi').textContent=Math.max(...fc); const cfg={type:'line',data:{labels,datasets:[{label:'Historical AQI',data:histData,borderColor:'#1368ff',backgroundColor:'rgba(19,104,255,.12)',tension:.34,fill:true,pointRadius:2},{label:`Forecast · ${currentModel==='linear'?'Linear Regression':'Simulated LSTM'}`,data:fcData,borderColor:'#d92d20',backgroundColor:'rgba(217,45,32,.10)',tension:.38,borderDash:[currentModel==='linear'?0:7, currentModel==='linear'?0:5],pointRadius:2},{label:'WHO PM2.5 annual limit (~15 AQI)',data:who,borderColor:'#16a34a',borderDash:[8,6],pointRadius:0}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#172033',font:{weight:'700'}}}},scales:{x:{ticks:{maxTicksLimit:12,color:'#5f6b7c'},grid:{color:'#edf2f7'}},y:{beginAtZero:true,ticks:{color:'#5f6b7c'},grid:{color:'#edf2f7'}}}}}; if(window.Chart){ forecastChart?.destroy(); forecastChart=new Chart($('forecastChart'),cfg); } else chartFallback($('forecastChart'),labels,cfg.data.datasets); }
+async function renderComparison(){ const labels=['Delhi','Patna','Lucknow','Chandigarh','Kolkata','Tokyo','London','New York','WHO']; const regionLabels=['Delhi','Bihar','Uttar Pradesh','Chandigarh','West Bengal']; const liveList=await Promise.all(regionLabels.map(r=>fetchLiveData(r))); const aqi=[...liveList.map(x=>x.apiError?null:x.aqi),globalBenchmarks.Tokyo.aqi,globalBenchmarks.London.aqi,globalBenchmarks['New York'].aqi,WHO_AQI_EQUIV]; const pm=[...liveList.map(x=>x.apiError?null:x.pollutants.pm25),globalBenchmarks.Tokyo.pm25,globalBenchmarks.London.pm25,globalBenchmarks['New York'].pm25,WHO_LIMITS.pm25]; const cfg={type:'bar',data:{labels,datasets:[{label:'AQI',data:aqi,backgroundColor:'rgba(19,104,255,.72)'},{label:'PM2.5 µg/m³',data:pm,backgroundColor:'rgba(217,45,32,.68)'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#172033',font:{weight:'700'}}}},scales:{x:{ticks:{color:'#5f6b7c',font:{weight:'700'}},grid:{display:false}},y:{beginAtZero:true,ticks:{color:'#5f6b7c'},grid:{color:'#edf2f7'}}}}}; if(window.Chart){ comparisonChart?.destroy(); comparisonChart=new Chart($('comparisonChart'),cfg);} else chartFallback($('comparisonChart'),labels,cfg.data.datasets); }
+function renderPollutants(p){ const names={pm25:'PM2.5',pm10:'PM10',no2:'NO₂',o3:'O₃',so2:'SO₂',co:'CO'}; const units={pm25:'µg/m³',pm10:'µg/m³',no2:'µg/m³',o3:'µg/m³',so2:'µg/m³',co:'µg/m³'}; $('pollutantGrid').innerHTML=Object.keys(names).map(k=>{ const mult=p[k]/WHO_LIMITS[k]; const cls=mult<=1?'safe':mult<6?'high':'severe'; return `<div class="pollCard"><div class="name">${names[k]}</div><div class="value">${p[k].toFixed(k==='co'?0:1)}</div><div class="hint">${units[k]} · WHO ${WHO_LIMITS[k]}</div><span class="tag ${cls}">${mult.toFixed(1)}x ${mult<=1?'within/near':'above'} WHO</span></div>`; }).join(''); }
+function renderInfoCards(region){
+  const d=regionData[region];
+  const short=t=> t.length>150 ? t.slice(0,147)+'…' : t;
+  $('regionInfoGrid').innerHTML = `
+    <div class="infoMini"><h4>Regional Properties</h4><p>${short(d.properties)}</p></div>
+    <div class="infoMini"><h4>Existing Systems</h4><p>${short(d.systems)}</p></div>
+    <div class="infoMini"><h4>Personal Actions</h4><p>${short(d.actions)}</p></div>
+    <div class="infoMini"><h4>Future Beneficial Systems</h4><p>${short(d.future)}</p></div>`;
+}
+function renderForecastAlert(live){
+  const pm=live.pollutants.pm25;
+  const sev=live.aqi>100?'danger':live.aqi>50?'moderate':'safe', marker=sev==='danger'?'❌':sev==='moderate'?'⚠️':'✅';
+  const msg = live.aqi>200 ? 'Forecast Alert: Air is in a severe range. Reduce exposure immediately and follow local health advisories.' : live.aqi>100 ? 'Forecast Alert: Air is unhealthy. Sensitive people should limit outdoor activity and avoid traffic-heavy areas.' : 'Forecast Alert: Air is currently comparatively acceptable. Continue checking before outdoor exercise.';
+  $('forecastAlert').className='forecastAlert '+sev;
+  $('forecastAlert').textContent = `${marker} ${msg} Current PM2.5: ${pm.toFixed(1)} µg/m³ (${(pm/WHO_LIMITS.pm25).toFixed(1)}× WHO).`;
+}
+function renderPlainSummary(region, live){
+  const cat=aqiCategory(live.aqi), pm=live.pollutants.pm25, times=(pm/WHO_LIMITS.pm25).toFixed(1);
+  let advice = live.aqi>200 ? 'Avoid outdoor exercise, keep windows closed during peaks, use a well-fitted N95 outdoors and run filtration if possible.' : live.aqi>100 ? 'Sensitive people should reduce long outdoor activity; everyone should avoid busy-road exposure where possible.' : 'Air is relatively acceptable today, but check again before outdoor exercise or travel.';
+  const card=$('summaryCard');
+  card.className='plainBox main '+(live.aqi>200?'hazardState':live.aqi>100?'unhealthyState':'safeState');
+  $('plainSummary').innerHTML = `${cat.emoji} ${region}: ${cat.text}. PM2.5 is about ${times}× the WHO guideline. ${advice}`;
+}
+function renderApiError(message){
+  $('stationLine').textContent=message;
+  $('stationLine').classList.add('apiErrorBox');
+  ['aqiKpi','pm25Kpi','whoKpi','peakKpi'].forEach(id=>$(id).textContent='--');
+  $('aqiBadge').className='pill hazard'; $('aqiBadge').textContent='API error';
+  $('summaryCard').className='plainBox main hazardState';
+  $('plainSummary').textContent=message;
+  $('pollutantGrid').innerHTML=`<div class="apiErrorBox" style="grid-column:1/-1">${message}</div>`;
+  $('impactGrid').innerHTML=`<div class="apiErrorBox" style="grid-column:1/-1">Live AQI, pollutant breakdown, forecasts and impact estimates are paused until a valid WAQI API key is entered.</div>`;
+  $('narrativeBox').innerHTML=`<div class="apiErrorBox">${message}</div>`;
+  $('benchmarkTable').innerHTML=`<tbody><tr><td class="apiErrorBox">${message}</td></tr></tbody>`;
+  $('regionInfoGrid').innerHTML='';
+  $('forecastAlert').textContent='Enter a valid WAQI API key, then click Fetch Live Data.';
+  if(forecastChart){forecastChart.destroy(); forecastChart=null;} if(comparisonChart){comparisonChart.destroy(); comparisonChart=null;}
+}
+function renderImpact(live){
+  const pm=live.pollutants.pm25, excess=Math.max(0,pm-WHO_LIMITS.pm25), aqi=live.aqi;
+  const life=clamp(excess*0.045,0,7.8), er=clamp(8+excess*1.15,4,135), gdp=clamp(.18+excess*.035,0.1,5.8), crores=Math.round(250+excess*42+aqi*5.5), ped=clamp(5+excess*.85,3,88);
+  const items=[
+    ['Life expectancy impact',`${life.toFixed(1)} years`, 'Possible average loss per resident if exposure remains high for years.'],
+    ['More hospital visits',`${er.toFixed(0)}% higher`, 'Extra breathing and heart-related emergency cases.'],
+    ['Money lost locally',`₹${crores.toLocaleString('en-IN')} Cr`, `${gdp.toFixed(1)}% of local GDP from illness, missed work and lower productivity.`],
+    ['Children’s lung health',`${ped.toFixed(0)}% higher risk`, 'Greater chance of reduced lung growth and asthma-like symptoms.']
+  ];
+  $('impactGrid').innerHTML=items.map(i=>`<div class="impact"><span class="hint">${i[0]}</span><strong>${i[1]}</strong><p class="hint" style="margin:6px 0 0">${i[2]}</p></div>`).join('');
+}
+function renderNarrative(region,live){
+  const d=regionData[region], cat=aqiCategory(live.aqi);
+  const sev=live.aqi>100?'danger':live.aqi>50?'moderate':'safe', sevEmoji=sev==='danger'?'🔴':sev==='moderate'?'🟡':'🟢';
+  const health = live.aqi>200
+    ? 'This is a serious pollution day. Children, older adults, pregnant people and anyone with asthma or heart disease should avoid outdoor exertion. Even healthy adults should limit prolonged outdoor activity.'
+    : live.aqi>100
+    ? 'The air is unhealthy for sensitive groups and can irritate the throat, eyes and lungs. Long outdoor workouts near traffic should be avoided.'
+    : 'The air is comparatively acceptable today, but short pollution spikes can still happen near traffic, construction and waste-burning areas.';
+  $('narrativeBox').innerHTML=`
+    <div class="callout ${sev}"><b>${sevEmoji} Today’s AQI reading:</b> ${region} is in the <b>${cat.text}</b> range at AQI <b>${Math.round(live.aqi)}</b>. ${health}</div>
+    <ul>
+      <li><b>Why pollution builds up here:</b> ${d.properties}</li>
+      <li><b>What authorities are using:</b> ${d.systems}</li>
+      <li><b>What residents can do today:</b> ${d.actions}</li>
+      <li><b>What can improve the future:</b> ${d.future}</li>
+    </ul>`;
+}
+function renderTable(region,live){
+  const rows=[
+    [region,live.aqi,live.pollutants.pm25,'Your selected region — live where WAQI is available, otherwise a transparent baseline estimate.'],
+    ['Tokyo',32,8,'Generally cleaner urban air because of strong public transport and tight emissions control.'],
+    ['London',28,7,'Cleaner than many hotspots due to low-emission zones and transport policies.'],
+    ['New York',35,9,'Usually moderate; can worsen during wildfire smoke or summer ozone events.'],
+    ['WHO safe-air reference',15,5,'A health-protective target. The closer a city is to this line, the safer long-term exposure is.']
+  ];
+  $('benchmarkTable').innerHTML=`<thead><tr><th>Place</th><th>AQI</th><th>PM2.5</th><th>What it means</th></tr></thead><tbody>${rows.map(r=>`<tr tabindex="0"><td><b>${r[0]}</b></td><td>${Math.round(r[1])}</td><td>${Number(r[2]).toFixed(1)} µg/m³</td><td>${r[3]}</td></tr>`).join('')}</tbody>`;
+}
+function updateHotspotActive(region){ document.querySelectorAll('.hotspotBtn').forEach(b=>b.classList.toggle('active',b.dataset.region===region || (region==='Punjab'&&b.dataset.region==='Chandigarh'))); }
+async function updateDashboard(region=$('regionSelect').value){ $('stationLine').classList.remove('apiErrorBox'); $('stationLine').innerHTML='<span class="spin"></span> Station: loading live feed from WAQI…'; updateHotspotActive(region); const live=await fetchLiveData(region); if(live.apiError){ lastLive=null; renderApiError(live.errorMessage); return; } lastLive=live; const cat=aqiCategory(live.aqi); $('stationLine').textContent=`Station: ${live.station} · ${live.source} · ${live.time}`; $('aqiKpi').textContent=Math.round(live.aqi); $('pm25Kpi').textContent=live.pollutants.pm25.toFixed(1); $('whoKpi').textContent=(live.pollutants.pm25/WHO_LIMITS.pm25).toFixed(1)+'x'; $('aqiBadge').className='pill '+cat.cls; $('aqiBadge').textContent=`${cat.emoji} ${cat.text}`; renderPlainSummary(region,live); renderForecast(region,live); renderPollutants(live.pollutants); renderImpact(live); renderNarrative(region,live); renderTable(region,live); renderInfoCards(region); renderForecastAlert(live); renderComparison(); }
+$('regionSelect').addEventListener('change',e=>updateDashboard(e.target.value)); $('weeksSlider').addEventListener('input',e=>{$('weeksLabel').textContent=e.target.value; if(lastLive) renderForecast($('regionSelect').value,lastLive);}); $('linearBtn').addEventListener('click',()=>{currentModel='linear'; $('linearBtn').classList.add('active'); $('lstmBtn').classList.remove('active'); $('activeModeText').textContent='Linear Regression'; if(lastLive) { renderForecast($('regionSelect').value,lastLive); renderForecastAlert(lastLive); }}); $('lstmBtn').addEventListener('click',()=>{currentModel='lstm'; $('lstmBtn').classList.add('active'); $('linearBtn').classList.remove('active'); $('activeModeText').textContent='Simulated LSTM'; if(lastLive) { renderForecast($('regionSelect').value,lastLive); renderForecastAlert(lastLive); }}); document.querySelectorAll('.hotspotBtn').forEach(btn=>btn.addEventListener('click',()=>{ $('regionSelect').value=btn.dataset.region; updateDashboard(btn.dataset.region); })); $('apiKey').addEventListener('change',()=>updateDashboard($('regionSelect').value)); $('refreshBtn').addEventListener('click',()=>updateDashboard($('regionSelect').value)); updateDashboard('Delhi');
+</script>
+<script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a2f91eab49f38019',t:'MTc4NzQ3NzY0OQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a2fc298788259bc1',t:'MTc4NzUwOTU1MQ=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
